@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief Hiring — Прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   TOKENS — Design System v2
+═══════════════════════════════ */
+:root {
+  --bg: #0e0f12;
+  --surface: #ffffff;
+  --surface-alt: #fcfcfc;
+  --muted: #f0f1f1;
+  --border: #e5e5e5;
+  --border-soft: #f0f1f1;
+  --border-dim: #dee2e2;
+  --border-card: #efefef;
+  --primary: #115d5d;
+  --primary-hover: #268686;
+  --primary-soft: #e8f5f4;
+  --primary-foreground: #1b2222;
+  --success: #115d5d;
+  --success-soft: #ebf9f3;
+  --success-bg: #c3e9a0;
+  --warning: #e4af0d;
+  --warning-soft: #fbe296;
+  --danger: #f22800;
+  --danger-soft: #fac8c8;
+  --alert-border: #fac8c8;
+  --warn-border: #fbe296;
+  --text: #1b2222;
+  --text-body: #3a4d4d;
+  --text-muted: #637171;
+  --text-subtle: #6e8181;
+  --rate-low: #f22800;
+  --rate-mid: #e4af0d;
+  --rate-high: #115d5d;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 1000px;
+  --shadow-card: 0 1px 3px rgba(27,34,34,0.06);
+  --shadow-panel: 0 8px 32px rgba(27,34,34,0.1);
+  --shadow-lg: 0 4px 24px rgba(27,34,34,0.08);
+  --font: 'Inter', system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-xl: 24px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --lh-normal: 1.25;
+  --transition: 0.15s ease;
+  --transition-slow: 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ═══════════════════════════════
+   BASE RESET
+═══════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: #eef0f3;
+  color: var(--text-body);
+  line-height: var(--lh-normal);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--primary); text-decoration: none; }
+button { cursor: pointer; font-family: var(--font); }
+input, textarea, select { font-family: var(--font); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ═══════════════════════════════
+   APP SHELL
+═══════════════════════════════ */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* nav bar */
+.app-nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 56px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  z-index: 100;
+  transition: box-shadow var(--transition);
+}
+.app-nav.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+.logo {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  letter-spacing: -0.3px;
+}
+.logo em { color: var(--primary-hover); font-style: normal; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+
+/* demo controls toggle */
+.demo-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 8px;
+  background: var(--primary-soft); color: var(--primary);
+  border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-dim);
+  transition: all var(--transition);
+  user-select: none;
+}
+.demo-badge:hover { background: var(--primary); color: white; }
+
+/* stepper in nav */
+.step-rail {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px;
+}
+.step-item {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--text-subtle);
+  padding: 4px 8px; border-radius: 6px;
+  transition: all var(--transition);
+}
+.step-item.active { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+.step-item.done { color: var(--primary); }
+.step-num {
+  width: 18px; height: 18px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  background: var(--surface-alt); color: var(--text-muted);
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+.step-item.active .step-num { background: var(--primary); border-color: var(--primary); color: white; }
+.step-item.done .step-num { background: var(--primary-soft); border-color: var(--primary-hover); color: var(--primary); }
+.step-sep { color: var(--border); font-size: 10px; }
+
+/* ═══════════════════════════════
+   SCREEN WRAPPER
+═══════════════════════════════ */
+.screen {
+  flex: 1; padding-top: 56px;
+  min-height: 100vh;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: screenIn var(--transition-slow) forwards;
+}
+@keyframes screenIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════
+   BUTTONS
+═══════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 24px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base); font-weight: 600; line-height: 1;
+  border: 1px solid transparent;
+  transition: background var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition);
+  white-space: nowrap; text-decoration: none;
+  cursor: pointer;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; pointer-events: none; cursor: not-allowed; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-secondary {
+  background: var(--surface-alt); color: var(--text-body);
+  border-color: var(--border-dim);
+}
+.btn-secondary:hover { border-color: var(--primary-hover); color: var(--primary); }
+
+.btn-ghost {
+  background: transparent; color: var(--text-muted);
+  border: none; height: auto; padding: 8px 12px;
+}
+.btn-ghost:hover { color: var(--primary); background: var(--primary-soft); }
+
+.btn-lg { height: 48px; padding: 0 28px; font-size: var(--text-base); }
+.btn-sm { height: 36px; padding: 0 16px; font-size: var(--text-sm); }
+.btn-loading { pointer-events: none; }
+.btn-loading .btn-text { opacity: 0.7; }
+
+.btn-icon {
+  width: 32px; height: 32px; padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════
+   FORMS
+═══════════════════════════════ */
+.field {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.field label {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 4px;
+}
+.field .required { color: var(--danger); }
+.field input, .field textarea, .field select {
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text);
+  background: var(--surface);
+  transition: all var(--transition);
+  width: 100%;
+  outline: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--primary-hover);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--text-subtle); }
+.field textarea { resize: vertical; min-height: 80px; }
+.field .hint { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+.field .error {
+  font-size: 12px; color: var(--danger);
+  display: flex; align-items: center; gap: 4px;
+  animation: slideDown 0.18s ease;
+}
+@keyframes slideDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.field input.has-error, .field textarea.has-error, .field select.has-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(217,75,75,0.1);
+}
+.field input.has-success { border-color: var(--success); }
+
+/* radio cards */
+.radio-group { display: flex; flex-direction: column; gap: 8px; }
+.choice-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all var(--transition); background: var(--surface);
+  user-select: none;
+}
+.choice-card:hover { border-color: var(--primary); background: var(--primary-soft); }
+.choice-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+.choice-card input { display: none; }
+.choice-radio {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.choice-card.selected .choice-radio { border-color: var(--primary); background: var(--primary); }
+.choice-card.selected .choice-radio::after {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: white;
+}
+.choice-label { font-size: 13px; font-weight: 500; color: var(--text); }
+
+/* checkbox field */
+.checkbox-field {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all var(--transition); background: var(--surface);
+  user-select: none;
+}
+.checkbox-field:hover { border-color: var(--primary); background: var(--primary-soft); }
+.checkbox-field.checked { border-color: var(--primary); background: var(--primary-soft); }
+.checkbox-field input { display: none; }
+.checkbox-box {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.checkbox-field.checked .checkbox-box { border-color: var(--primary); background: var(--primary); }
+.checkbox-field.checked .checkbox-box::after {
+  content: ''; width: 8px; height: 5px;
+  border-left: 2px solid white; border-bottom: 2px solid white;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.checkbox-text { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; }
+.checkbox-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 400; }
+
+/* ═══════════════════════════════
+   BADGES
+═══════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: var(--radius-full);
+  font-size: 11px; font-weight: 600; line-height: 1.6;
+  white-space: nowrap;
+}
+.badge-primary { background: var(--primary-soft); color: var(--primary); }
+.badge-success { background: var(--success-soft); color: var(--primary); }
+.badge-warning { background: var(--warning-soft); color: #8a6e00; }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-muted { background: var(--muted); color: var(--text-muted); }
+.badge-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+
+.num-badge {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: var(--radius-sm);
+  background: var(--surface-alt); border: 1px solid var(--border);
+  font-size: var(--text-xs); font-weight: 500; color: var(--text);
+  flex-shrink: 0;
+}
+.ai-badge {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-md); border: 1px solid var(--primary-hover);
+  padding: var(--sp-2); width: 32px; opacity: 0.65; flex-shrink: 0;
+}
+.ai-badge span { font-size: 18px; font-weight: 700; color: var(--primary-hover); line-height: 1; }
+
+/* ═══════════════════════════════
+   CARDS
+═══════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+.card-body { padding: 20px 24px; }
+
+/* ═══════════════════════════════
+   SKELETON
+═══════════════════════════════ */
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 25%, var(--border-soft) 37%, var(--muted) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-wave 1.4s ease infinite;
+  border-radius: 4px;
+}
+@keyframes skeleton-wave {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ═══════════════════════════════
+   ALERT
+═══════════════════════════════ */
+.alert {
+  display: flex; gap: 10px; padding: 12px 16px;
+  border-radius: var(--radius-sm); font-size: 13px; line-height: 1.5;
+  border-left: 3px solid;
+}
+.alert-icon { font-size: 16px; flex-shrink: 0; line-height: 1.4; }
+.alert-warning { background: #fff6d1; border-color: var(--warning-soft); color: #6b560a; }
+.alert-info { background: var(--primary-soft); border-color: var(--primary); color: #14605b; }
+.alert-danger { background: var(--danger-soft); border-color: var(--danger); color: #8b1c1c; }
+.alert-success { background: var(--success-soft); border-color: var(--primary); color: var(--primary); }
+
+/* ═══════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════ */
+.progress-bar-wrap {
+  height: 5px; background: var(--muted); border-radius: var(--radius-full); overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--primary); border-radius: var(--radius-full);
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ═══════════════════════════════
+   SCORE BLOCK — DS v2
+═══════════════════════════════ */
+.score-block { display: flex; flex-direction: column; gap: var(--sp-4); }
+.score-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4);
+  display: flex; gap: var(--sp-6); align-items: center;
+}
+.score-card__info { display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; min-width: 0; }
+.score-card__title-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.score-card__title { font-size: var(--text-xl); font-weight: 600; color: var(--text); line-height: var(--lh-normal); }
+.score-card__desc { font-size: var(--text-base); color: var(--text-body); line-height: var(--lh-normal); }
+.score-donut { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.score-donut svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.score-donut__track, .score-donut__fill { fill: none; stroke-width: 7; }
+.score-donut__track { stroke: var(--border-soft); }
+.score-donut__fill { stroke: var(--primary); stroke-linecap: round; }
+.score-donut__value {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.score-donut__num { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.8px; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-donut__denom { font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1; }
+
+.rate-grid { display: flex; flex-direction: column; gap: var(--sp-4); }
+.rate-grid-row { display: flex; gap: var(--sp-4); }
+.rate-card {
+  background: var(--surface-alt); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); padding: var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; min-width: 0;
+}
+.rate-card--low  { --rate-fill: var(--rate-low); }
+.rate-card--mid  { --rate-fill: var(--rate-mid); }
+.rate-card--high { --rate-fill: var(--rate-high); }
+.rate-card__info { display: flex; flex-direction: column; gap: 5px; }
+.rate-card__name { font-size: var(--text-sm); font-weight: 600; color: var(--text); letter-spacing: 0.2px; line-height: var(--lh-normal); }
+.rate-card__tag { font-weight: 700; }
+.rate-card__desc { font-size: var(--text-xs); color: var(--text-body); line-height: 1.4; }
+.rate-card__meter { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rate-card__score { font-size: var(--text-base); font-weight: 700; color: var(--text); line-height: 1; }
+.rate-card__segments { display: flex; gap: 2px; }
+.rate-card__segment { flex: 1; height: 6px; border-radius: var(--radius-md); background: var(--border); }
+.rate-card[data-score="1"]  .rate-card__segment:nth-child(-n+1),
+.rate-card[data-score="2"]  .rate-card__segment:nth-child(-n+2),
+.rate-card[data-score="3"]  .rate-card__segment:nth-child(-n+3),
+.rate-card[data-score="4"]  .rate-card__segment:nth-child(-n+4),
+.rate-card[data-score="5"]  .rate-card__segment:nth-child(-n+5),
+.rate-card[data-score="6"]  .rate-card__segment:nth-child(-n+6),
+.rate-card[data-score="7"]  .rate-card__segment:nth-child(-n+7),
+.rate-card[data-score="8"]  .rate-card__segment:nth-child(-n+8),
+.rate-card[data-score="9"]  .rate-card__segment:nth-child(-n+9),
+.rate-card[data-score="10"] .rate-card__segment:nth-child(-n+10) { background: var(--rate-fill); }
+
+.section-banner {
+  background: var(--primary); border-radius: var(--radius-md);
+  padding: var(--sp-4); display: flex; align-items: flex-start; gap: var(--sp-3);
+}
+.section-banner__icon {
+  width: 28px; height: 28px; border-radius: var(--radius-full);
+  background: var(--success-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.section-banner__content { display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; }
+.section-banner__title { font-size: var(--text-xl); font-weight: 600; color: #fff; line-height: var(--lh-normal); }
+.section-banner__body { font-size: var(--text-base); font-weight: 500; color: rgba(255,255,255,0.8); line-height: var(--lh-normal); }
+
+.icon { display: inline-block; flex-shrink: 0; color: currentColor; }
+.icon--sm { width: 16px; height: 16px; }
+.icon--banner { width: 14px; height: 14px; }
+
+/* ═══════════════════════════════
+   LOADING STEPS
+═══════════════════════════════ */
+.loading-steps { display: flex; flex-direction: column; gap: 0; }
+.loading-step {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; position: relative;
+  opacity: 0.35; transition: all 0.3s ease;
+}
+.loading-step.active { opacity: 1; }
+.loading-step.done { opacity: 1; }
+.loading-step-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+  background: var(--muted); color: var(--text-muted);
+  transition: all 0.3s ease;
+}
+.loading-step.active .loading-step-icon {
+  background: var(--primary-soft); color: var(--primary);
+  animation: step-pulse 1.2s ease-in-out infinite;
+}
+.loading-step.done .loading-step-icon { background: var(--success-soft); color: var(--success); }
+@keyframes step-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(17,93,93,0); }
+  50% { box-shadow: 0 0 0 6px rgba(17,93,93,0.15); }
+}
+.loading-step-text { font-size: 14px; color: var(--text-muted); font-weight: 500; transition: color 0.3s; }
+.loading-step.active .loading-step-text { color: var(--text); font-weight: 600; }
+.loading-step.done .loading-step-text { color: var(--text); }
+.loading-step::before {
+  content: ''; position: absolute; left: 14px; top: 38px;
+  width: 1px; height: calc(100% - 28px);
+  background: var(--border);
+}
+.loading-step:last-child::before { display: none; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.85); }
+}
+
+/* spinner */
+.spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════
+   SCREEN: LANDING
+═══════════════════════════════ */
+.landing-screen {
+  background: #eef0f3;
+  padding: 54px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.landing-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 500px;
+  gap: 64px; align-items: start;
+}
+.landing-left { padding-top: 24px; }
+.landing-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--primary);
+  background: var(--primary-soft); padding: 4px 10px;
+  border-radius: 999px; margin-bottom: 20px;
+  border: 1px solid var(--border-dim);
+}
+.landing-h1 {
+  font-size: 38px; font-weight: 800; line-height: 1.15;
+  color: var(--text); letter-spacing: -0.8px; margin-bottom: 16px;
+}
+.landing-h1 em { font-style: normal; color: var(--primary-hover); }
+.landing-sub {
+  font-size: 16px; color: var(--text-muted); line-height: 1.6;
+  max-width: 420px; margin-bottom: 32px;
+}
+.how-it-works { margin-bottom: 32px; }
+.how-it-works h3 { font-size: 12px; font-weight: 700; color: var(--text-subtle); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 14px; }
+.how-steps { display: flex; flex-direction: column; gap: 12px; }
+.how-step { display: flex; align-items: flex-start; gap: 12px; }
+.how-step-num {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--primary); color: white;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  margin-top: 1px;
+}
+.how-step-text { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.how-step-text strong { color: var(--text); font-weight: 600; }
+.social-proof {
+  display: flex; gap: 20px; padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+.proof-item { display: flex; flex-direction: column; gap: 2px; }
+.proof-num { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.proof-label { font-size: 11px; color: var(--text-muted); }
+
+/* form card */
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.form-card-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.form-card-header-left {}
+.form-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.form-card-subtitle { font-size: 12px; color: var(--text-muted); }
+.form-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.form-footer { padding: 16px 24px; border-top: 1px solid var(--border-soft); background: var(--surface-alt); }
+.form-submit { width: 100%; }
+
+/* ═══════════════════════════════
+   SCREEN: GENERATION / UPDATING
+═══════════════════════════════ */
+.loading-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - 56px);
+  padding: 40px 24px;
+  background: #eef0f3;
+}
+.loading-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
+  padding: 48px;
+  width: 100%; max-width: 440px;
+  text-align: center;
+}
+.loading-anim {
+  width: 56px; height: 56px; margin: 0 auto 24px;
+  position: relative;
+}
+.loading-anim-ring {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 3px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  animation: spin 1s linear infinite;
+  position: absolute; inset: 0;
+}
+.loading-anim-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--primary);
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.loading-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 8px; letter-spacing: -0.4px; }
+.loading-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 32px; line-height: 1.5; }
+.loading-steps-wrap { text-align: left; margin-bottom: 28px; }
+.loading-skip { font-size: 12px; color: var(--text-subtle); }
+.loading-skip button { color: var(--primary); background: none; border: none; font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+/* ═══════════════════════════════
+   SCREEN: BRIEF WORKSPACE
+═══════════════════════════════ */
+.brief-screen {
+  background: rgba(243, 241, 241, 1);
+  padding: 72px 24px 80px;
+  min-height: calc(100vh - 56px);
+}
+.brief-workspace {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; flex-direction: column;
+}
+
+.progress-steps { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; }
+.progress-track { display: flex; gap: var(--sp-4); }
+.progress-segment { height: 9px; border-radius: 12px; flex: 1; }
+.progress-segment--active   { background: var(--primary); }
+.progress-segment--done     { background: var(--primary); }
+.progress-segment--inactive { background: var(--border); }
+.progress-track .progress-segment:first-child.progress-segment--done,
+.progress-track .progress-segment:first-child.progress-segment--active { border-radius: 20px 12px 12px 20px; }
+.progress-labels { display: flex; gap: var(--sp-2); }
+.progress-step-label {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+}
+.step-badge {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: var(--text-xs); font-weight: 500; color: var(--text); flex-shrink: 0;
+}
+.step-badge--active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step-badge--done   { background: var(--primary-soft); border-color: var(--primary-hover); color: var(--primary); }
+.progress-step-label span { font-size: var(--text-sm); color: var(--text-body); }
+
+.brief-header {
+  display: flex; flex-direction: column; gap: 40px; align-items: center; width: 100%;
+}
+.brief-hero { text-align: center; display: flex; flex-direction: column; }
+.brief-hero__title {
+  font-size: 32px; font-weight: 600; color: var(--text); line-height: 1.2;
+}
+.brief-hero__subtitle {
+  font-size: 32px; font-weight: 600; color: var(--primary-hover); line-height: 1;
+}
+.brief-header-alerts { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+.brief-main {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.brief-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.brief-panel-header {
+  padding: var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: var(--sp-2);
+}
+.brief-panel-title { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
+.brief-section { padding: var(--sp-4) var(--sp-6); border-bottom: 1px solid var(--border-soft); }
+.brief-section:last-child { border-bottom: none; }
+.brief-section-title {
+  font-size: 11px; font-weight: 700; color: var(--text-subtle);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.param-item { background: var(--surface-alt); border-radius: var(--radius-md); padding: 10px 12px; border: 1px solid var(--border-soft); }
+.param-label { font-size: 10px; font-weight: 600; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+.param-value { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.context-text { font-size: var(--text-sm); color: var(--text-body); line-height: var(--lh-normal); }
+
+.thesis-list {
+  display: flex; flex-direction: column; gap: 28px;
+  background: var(--surface); padding: 0;
+}
+.thesis-item { display: flex; flex-direction: column; gap: var(--sp-4); }
+.thesis-item__body { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; min-width: 0; }
+.thesis-item__row { display: flex; align-items: flex-start; gap: 10px; }
+.thesis-item__text {
+  width: 100%; font-size: var(--text-base); font-weight: 500;
+  color: var(--text-body); line-height: var(--lh-normal); letter-spacing: 0.2px;
+}
+.thesis-item__actions { display: flex; flex-direction: row; gap: 6px; flex-shrink: 0; padding-left: 30px; }
+.thesis-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  font-size: var(--text-sm); font-weight: 500;
+  color: var(--text-muted); background: var(--surface-alt);
+  border: 1px solid var(--border-dim); border-radius: var(--radius-md);
+  cursor: pointer; white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.thesis-action:hover { border-color: var(--primary-hover); color: var(--primary); }
+.thesis-action--active-verify { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.thesis-action--active-refine { border-color: var(--alert-border); color: var(--text); }
+.thesis-action--active-delegate { border-color: var(--warn-border); color: var(--text); }
+.thesis-item__refine { padding-left: 30px; width: 100%; }
+.thesis-item__refine textarea {
+  width: 100%; padding: var(--sp-3);
+  border: 1px solid var(--alert-border); border-radius: var(--radius-md);
+  font-size: var(--text-sm); font-family: var(--font); color: var(--text-body);
+  background: var(--surface-alt); resize: none; line-height: var(--lh-normal);
+  min-height: 60px; outline: none;
+}
+.thesis-item__refine textarea:focus { border-color: var(--primary-hover); }
+.thesis-progress {
+  font-size: var(--text-xs); color: var(--text-muted);
+  display: flex; align-items: center; gap: var(--sp-2);
+}
+.thesis-progress strong { font-weight: 600; color: var(--text); }
+
+.question-list { display: flex; flex-direction: column; gap: var(--sp-6); width: 100%; }
+.question-card { display: flex; flex-direction: column; gap: var(--sp-2); }
+.question-card__header { display: flex; align-items: center; gap: var(--sp-4); }
+.question-card__question { display: flex; align-items: flex-start; gap: var(--sp-2); flex: 1; min-width: 0; }
+.question-card__text {
+  font-size: var(--text-base); font-weight: 500; color: var(--text-body);
+  line-height: var(--lh-normal); letter-spacing: 0.2px;
+}
+.question-card__status {
+  background: var(--success-soft); border-radius: var(--radius-md);
+  padding: 0 10px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; min-width: 84px;
+}
+.question-card__status span { font-size: var(--text-sm); color: var(--primary); font-weight: 500; }
+.question-card__status--empty { background: var(--surface-alt); border: 1px solid var(--border-soft); }
+.question-card__status--empty span { color: var(--text-muted); }
+.question-card__status--warn { background: #fff6d1; border: 1px solid var(--warn-border); }
+.question-card__status--warn span { color: #8a6e00; }
+.question-card__field {
+  width: calc(100% - 28px); margin-left: 28px;
+  padding: var(--sp-3);
+  border: 1px solid var(--alert-border); border-radius: var(--radius-md);
+  font-size: var(--text-sm); font-family: var(--font); font-weight: 500;
+  color: var(--text-body); background: var(--surface-alt);
+  resize: none; line-height: var(--lh-normal); outline: none;
+  transition: border-color 0.15s; box-sizing: border-box; min-height: 80px;
+}
+.question-card__field::placeholder { color: var(--text-muted); font-weight: 400; }
+.question-card__field:focus { border-color: var(--primary-hover); }
+.question-card__field--filled { border-color: var(--border-dim); }
+.question-card__field--warn { border-color: var(--warn-border); background: #fffdf5; }
+
+/* ═══════════════════════════════
+   FINAL BRIEF
+═══════════════════════════════ */
+.final-brief-section { padding: 16px 24px; border-bottom: 1px solid var(--border-soft); animation: fadeSlideIn 0.3s ease both; }
+.final-brief-section:last-child { border-bottom: none; }
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.final-section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.final-section-num {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--primary); color: white;
+  font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.final-section-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.final-section-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; padding-left: 28px; }
+.expert-question-list { display: flex; flex-direction: column; gap: 8px; padding-left: 28px; }
+.expert-question-item {
+  padding: 10px 14px;
+  background: #fff6d1; border: 1px solid var(--warn-border);
+  border-radius: var(--radius-md); font-size: 13px; color: #8a6e00;
+  line-height: 1.4;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.expert-q-icon { font-size: 14px; flex-shrink: 0; }
+
+/* ═══════════════════════════════
+   MATCHING SCREEN
+═══════════════════════════════ */
+.matching-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - 56px);
+  background: #eef0f3;
+  padding: 40px 24px;
+}
+.matching-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
+  padding: 48px;
+  max-width: 560px; width: 100%;
+  text-align: center;
+}
+.matching-icon {
+  width: 64px; height: 64px; border-radius: var(--radius-lg);
+  background: var(--primary-soft); margin: 0 auto 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  animation: bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes bounceIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+.matching-title { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 10px; }
+.matching-sub { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; }
+.matching-details { text-align: left; margin-bottom: 28px; }
+.matching-detail {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; color: var(--text-muted);
+}
+.matching-detail:last-child { border-bottom: none; }
+.matching-detail-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.matching-eta {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px;
+  background: var(--success-soft); color: var(--success);
+  font-size: 13px; font-weight: 600;
+}
+.matching-back { margin-top: 14px; }
+
+/* ═══════════════════════════════
+   STICKY ACTION BAR
+═══════════════════════════════ */
+.sticky-action-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-soft);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  z-index: 90;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sticky-action-bar.visible { transform: translateY(0); }
+.action-bar-hint { font-size: 12px; color: var(--text-muted); }
+.action-bar-hint strong { color: var(--text); font-weight: 600; }
+.action-bar-buttons { display: flex; gap: 8px; align-items: center; }
+
+/* ═══════════════════════════════
+   DEMO CONTROLS PANEL
+═══════════════════════════════ */
+.demo-panel {
+  position: fixed; top: 64px; right: 16px;
+  width: 240px; background: var(--bg); color: white;
+  border-radius: var(--radius-md); padding: 16px;
+  z-index: 200; font-size: 12px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  transform: translateX(calc(100% + 16px));
+  transition: transform var(--transition-slow);
+}
+.demo-panel.open { transform: translateX(0); }
+.demo-panel-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+.demo-btn-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.demo-scenario-btn {
+  padding: 7px 10px; border-radius: 6px;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px; font-family: var(--font); cursor: pointer; text-align: left;
+  transition: all var(--transition);
+}
+.demo-scenario-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+.demo-scenario-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.demo-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 10px 0; }
+.demo-shortcut { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* ═══════════════════════════════
+   TRANSITIONS
+═══════════════════════════════ */
+.fade-in { animation: fadeIn 0.3s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.slide-up { animation: slideUp 0.3s cubic-bezier(0.4,0,0.2,1) both; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media (max-width: 1023px) {
+  .landing-inner { grid-template-columns: 1fr; gap: 32px; max-width: 600px; }
+  .landing-left { padding-top: 8px; }
+  .brief-hero__title, .brief-hero__subtitle { font-size: 24px; }
+  .rate-grid-row { flex-direction: column; }
+  .step-rail .step-item span.step-label { display: none; }
+}
+@media (max-width: 767px) {
+  .landing-h1 { font-size: 28px; }
+  .landing-sub { font-size: 14px; }
+  .params-grid { grid-template-columns: 1fr; }
+  .loading-card { padding: 32px 24px; }
+  .matching-card { padding: 32px 24px; }
+  .app-nav { padding: 0 16px; }
+  .step-rail { display: none; }
+  .thesis-item__actions { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="icon-check" viewBox="0 0 24 24" fill="none">
+    <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75L10.5 18.75L19.5 5.25"/>
+  </symbol>
+  <symbol id="icon-pencil-square" viewBox="0 0 24 24" fill="none">
+    <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M16.8617 4.48667L18.5492 2.79917C19.2814 2.06694 20.4686 2.06694 21.2008 2.79917C21.9331 3.53141 21.9331 4.71859 21.2008 5.45083L10.5822 16.0695C10.0535 16.5981 9.40144 16.9868 8.68489 17.2002L6 18L6.79978 15.3151C7.01323 14.5986 7.40185 13.9465 7.93052 13.4178L16.8617 4.48667ZM16.8617 4.48667L19.5 7.12499M18 14V18.75C18 19.9926 16.9926 21 15.75 21H5.25C4.00736 21 3 19.9926 3 18.75V8.24999C3 7.00735 4.00736 5.99999 5.25 5.99999H10"/>
+  </symbol>
+  <symbol id="icon-arrow-up-right" viewBox="0 0 24 24" fill="none">
+    <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5L19.5 4.5M19.5 4.5L8.25 4.5M19.5 4.5V15.75"/>
+  </symbol>
+  <symbol id="icon-clipboard-document-check" viewBox="0 0 24 24" fill="none">
+    <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M11.3495 3.83619C11.2848 4.04602 11.25 4.26894 11.25 4.5C11.25 4.91421 11.5858 5.25 12 5.25H16.5C16.9142 5.25 17.25 4.91421 17.25 4.5C17.25 4.26894 17.2152 4.04602 17.1505 3.83619M11.3495 3.83619C11.6328 2.91757 12.4884 2.25 13.5 2.25H15C16.0116 2.25 16.8672 2.91757 17.1505 3.83619M11.3495 3.83619C10.9739 3.85858 10.5994 3.88529 10.2261 3.91627C9.09499 4.01015 8.25 4.97324 8.25 6.10822V8.25M17.1505 3.83619C17.5261 3.85858 17.9006 3.88529 18.2739 3.91627C19.405 4.01015 20.25 4.97324 20.25 6.10822V16.5C20.25 17.7426 19.2426 18.75 18 18.75H15.75M8.25 8.25H4.875C4.25368 8.25 3.75 8.75368 3.75 9.375V20.625C3.75 21.2463 4.25368 21.75 4.875 21.75H14.625C15.2463 21.75 15.75 21.2463 15.75 20.625V18.75M8.25 8.25H14.625C15.2463 8.25 15.75 8.75368 15.75 9.375V18.75M7.5 15.75L9 17.25L12 13.5"/>
+  </symbol>
+  <symbol id="icon-chat-bubble-left-ellipsis" viewBox="0 0 24 24" fill="none">
+    <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75C8.625 9.95711 8.45711 10.125 8.25 10.125C8.04289 10.125 7.875 9.95711 7.875 9.75C7.875 9.54289 8.04289 9.375 8.25 9.375C8.45711 9.375 8.625 9.54289 8.625 9.75ZM12.375 9.75C12.375 9.95711 12.2071 10.125 12 10.125C11.7929 10.125 11.625 9.95711 11.625 9.75C11.625 9.54289 11.7929 9.375 12 9.375C12.2071 9.375 12.375 9.54289 12.375 9.75ZM16.125 9.75C16.125 9.95711 15.9571 10.125 15.75 10.125C15.5429 10.125 15.375 9.95711 15.375 9.75C15.375 9.54289 15.5429 9.375 15.75 9.375C15.9571 9.375 16.125 9.54289 16.125 9.75ZM2.25 12.7593C2.25 14.3604 3.37341 15.754 4.95746 15.987C6.04357 16.1467 7.14151 16.27 8.25 16.3556V21L12.4335 16.8165C12.6402 16.6098 12.9193 16.4923 13.2116 16.485C15.1872 16.4361 17.1331 16.2678 19.0425 15.9871C20.6266 15.7542 21.75 14.3606 21.75 12.7595V6.74056C21.75 5.13946 20.6266 3.74583 19.0425 3.51293C16.744 3.17501 14.3926 3 12.0003 3C9.60776 3 7.25612 3.17504 4.95747 3.51302C3.37342 3.74593 2.25 5.13956 2.25 6.74064V12.7593Z"/>
+  </symbol>
+</svg>
+
+<div id="app">
+  <!-- rendered by JS -->
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   MOCK DATA
+═══════════════════════════════════════════════════════ */
+
+const SCENARIOS = {
+  happy_path: {
+    label: "Happy path",
+    intake: {
+      contact: "founder@example.kz",
+      taskType: "Маркетинг / лидогенерация",
+      description: "Мне нужен сервис для лидогенерации внутри компании. Устал платить почти 2 млн каждый месяц агентству и хочу свою систему. Нужно тянуть лиды с Яндекса, Google, kolesa.kz и похожих площадок вроде Авито. Документы для business API сейчас оформляю. Сколько будет стоить такое приложение или сервис, если хочу получить до конца года?",
+      referenceUrl: "https://victoryagency.ru/services/leads",
+      readyForRefine: true
+    },
+    draftScore: { clarity: 7, completeness: 6, riskTransparency: 8, estimationReadiness: 5 },
+    finalScore: { clarity: 9, completeness: 9, riskTransparency: 9, estimationReadiness: 8 },
+    draftScoreTitle: "Хороший старт. Нужны уточнения.",
+    finalScoreTitle: "Готов к подбору специалистов.",
+    alertType: null
+  },
+  short_input: {
+    label: "Короткий ввод",
+    intake: {
+      contact: "test@company.ru",
+      taskType: "Разработка / MVP",
+      description: "Нужен сайт",
+      referenceUrl: "",
+      readyForRefine: true
+    },
+    draftScore: { clarity: 3, completeness: 2, riskTransparency: 3, estimationReadiness: 1 },
+    finalScore: { clarity: 5, completeness: 4, riskTransparency: 5, estimationReadiness: 3 },
+    draftScoreTitle: "Недостаточно данных для точного брифа.",
+    finalScoreTitle: "Бриф частично заполнен, нужно больше контекста.",
+    alertType: "short"
+  },
+  partial_answers: {
+    label: "Частичные ответы",
+    intake: {
+      contact: "cmo@brand.io",
+      taskType: "Маркетинг / лидогенерация",
+      description: "Мне нужен сервис для лидогенерации внутри компании. Устал платить почти 2 млн каждый месяц агентству и хочу свою систему. Нужно тянуть лиды с Яндекса, Google, kolesa.kz и похожих площадок вроде Авито.",
+      referenceUrl: "",
+      readyForRefine: true
+    },
+    draftScore: { clarity: 7, completeness: 6, riskTransparency: 8, estimationReadiness: 5 },
+    finalScore: { clarity: 8, completeness: 7, riskTransparency: 8, estimationReadiness: 6 },
+    draftScoreTitle: "Хороший старт. Нужны уточнения.",
+    finalScoreTitle: "Бриф составлен с открытыми вопросами.",
+    alertType: null
+  },
+  skip_refine: {
+    label: "Старт без уточнений",
+    intake: {
+      contact: "cto@startup.kz",
+      taskType: "Разработка / интеграция",
+      description: "Нужно интегрировать нашу CRM с несколькими сервисами: email-рассылки, телефония, аналитика. Хочу автоматизировать воронку продаж. Срок — 2 месяца, бюджет не определён.",
+      referenceUrl: "",
+      readyForRefine: false
+    },
+    draftScore: { clarity: 6, completeness: 5, riskTransparency: 6, estimationReadiness: 4 },
+    finalScore: { clarity: 6, completeness: 5, riskTransparency: 6, estimationReadiness: 4 },
+    draftScoreTitle: "Черновик готов, но нужны уточнения.",
+    finalScoreTitle: "Черновик без уточнений.",
+    alertType: "skip"
+  }
+};
+
+const THESES = [
+  { id: "t1", text: "Клиент хочет заменить зависимость от агентства внутренним контуром лидогенерации." },
+  { id: "t2", text: "Источники лидов: Яндекс, Google, kolesa.kz и площадки, похожие на Авито." },
+  { id: "t3", text: "Нужно понять, входят ли 2 млн/мес в медиабюджет или это только fee агентства." },
+  { id: "t4", text: "Запуск ожидается до конца года, поэтому scope нужно делить на MVP и последующие этапы." },
+  { id: "t5", text: "Business API документы ещё оформляются, это влияет на риски сроков и интеграций." }
+];
+
+const DEFAULT_THESIS_STATE = { t1: "pending", t2: "pending", t3: "delegate", t4: "pending", t5: "pending" };
+
+const QUESTIONS = [
+  {
+    id: 1,
+    text: "Как вы измерите успешный результат через 2–4 недели после запуска первого этапа?",
+    placeholder: "Например: первые лиды из 2-3 каналов, понятная стоимость лида, отчёт по источникам",
+    example: "Первые квалифицированные лиды из 2–3 каналов, прозрачная стоимость лида и основа для решения по снижению зависимости от агентства."
+  },
+  {
+    id: 2,
+    text: "Какие части работ точно входят в scope, а что нужно явно исключить?",
+    placeholder: "Что точно делаем? Что не входит в первый этап?",
+    example: "В первый этап входят архитектура, интеграции с каналами, CRM-передача и базовая аналитика. Не входит полная замена агентства и рекламная стратегия."
+  },
+  {
+    id: 3,
+    text: "Какие ограничения по срокам, бюджету, API-доступам и согласованиям являются жёсткими?",
+    placeholder: "Что является твёрдым ограничением, а что гибким?",
+    example: "Срок до конца года важен. Бюджет хотим понять после оценки scope. Часть API-документов ещё оформляется."
+  },
+  {
+    id: 4,
+    text: "Кто принимает финальное решение и как будет проходить приёмка результата?",
+    placeholder: "Кто стейкхолдеры? По каким критериям примете работу?",
+    example: "Founder и руководитель маркетинга. Приёмка по рабочему сбору лидов, прозрачному источнику и выгрузке в CRM."
+  },
+  {
+    id: 5,
+    text: "Какие материалы, доступы и данные вы сможете предоставить исполнителю на старте?",
+    placeholder: "Отчёты, API-ключи, доступы к рекламным кабинетам, контакты...",
+    example: "Текущие отчёты агентства, список каналов, доступы к рекламным кабинетам по готовности и контакт технического специалиста."
+  }
+];
+
+const FINAL_BRIEF_SECTIONS = [
+  { id: "goal", title: "Контекст и цель", text: "Клиент хочет перейти от агентского лидгена к внутреннему контуру, который агрегирует лиды из Яндекса, Google, kolesa.kz и похожих classified-площадок. Первый этап должен подтвердить архитектуру, каналы, API-доступы и экономику замены агентства, а не сразу закрывать весь enterprise-scope." },
+  { id: "scope", title: "Scope первого этапа", text: "В первый этап входят архитектура решения, интеграции с доступными каналами, передача лидов в CRM и базовая аналитика по источникам. Полная замена агентства, рекламная стратегия и подключение всех площадок сразу не входят в MVP." },
+  { id: "kpi", title: "Ожидаемый результат и KPI", text: "Через 2–4 недели после первого запуска клиент хочет видеть первые квалифицированные лиды из 2–3 каналов, понятную стоимость лида и основу для решения, можно ли снижать зависимость от агентства." },
+  { id: "constraints", title: "Ограничения: сроки, бюджет, доступы", text: "Срок запуска важен до конца года. Часть business API документов ещё оформляется, поэтому исполнитель должен отдельно оценить риск по доступам и предложить этапность." },
+  { id: "acceptance", title: "Формат приёмки", text: "Решение принимают founder и руководитель маркетинга. Приёмка по рабочему сбору лидов, прозрачному источнику каждого лида и выгрузке в CRM." },
+  { id: "risks", title: "Риски и спорные места", text: "Часть business API находится в процессе оформления — есть риск задержки интеграций. Бюджет проекта не зафиксирован; текущий burn ≈2 млн/мес включает fee агентства, реальный медиабюджет требует уточнения." }
+];
+
+const EXPERT_QUESTIONS = [
+  "Входит ли текущий расход 2 млн/мес в медиабюджет или это только fee агентства?",
+  "Какие API доступны на старте, а какие останутся в статусе оформления?",
+  "Что критичнее для первого этапа: срок до конца года, полнота каналов или снижение зависимости от агентства?"
+];
+
+const GENERATION_STEPS = [
+  { text: "Разбираем описание задачи", icon: "🔍" },
+  { text: "Определяем тип работ и уровень специалиста", icon: "🧩" },
+  { text: "Собираем структуру брифа", icon: "📋" },
+  { text: "Находим риски и вопросы для уточнения", icon: "⚡" }
+];
+
+const UPDATE_STEPS = [
+  { text: "Учитываем подтверждённые и уточнённые тезисы", icon: "✅" },
+  { text: "Переписываем цель, scope и KPI", icon: "✍️" },
+  { text: "Обновляем риски и ограничения", icon: "🔒" },
+  { text: "Готовим версию для подбора специалистов", icon: "🚀" }
+];
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+
+const state = {
+  screen: "landing",
+  scenario: "happy_path",
+  intake: { ...SCENARIOS.happy_path.intake },
+  thesisReviews: { ...DEFAULT_THESIS_STATE },
+  thesisTexts: {},
+  clientAnswers: {},
+  loadingStepIndex: -1,
+  panelOpen: false,
+  errors: {},
+  scrolled: false
+};
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════ */
+
+function esc(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function scoreAvg(scoreObj) {
+  const vals = Object.values(scoreObj);
+  return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10;
+}
+
+
+function getScenario() { return SCENARIOS[state.scenario]; }
+
+function countAnswered() {
+  return QUESTIONS.filter(q => {
+    const a = state.clientAnswers[q.id];
+    return a && a.trim().length > 0;
+  }).length;
+}
+
+function countThesisVerified() {
+  return Object.values(state.thesisReviews).filter(v => v !== "pending").length;
+}
+
+function isDelegated(text) {
+  if (!text) return false;
+  return /не знаю|пока не|оставить|специалист|unclear/i.test(text);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SETSCREEN & ROUTING
+═══════════════════════════════════════════════════════ */
+
+function setScreen(screen) {
+  state.screen = screen;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function playLoadingSteps(steps, callback, duration) {
+  state.loadingStepIndex = 0;
+  render();
+  const interval = duration / steps.length;
+  let i = 0;
+  function next() {
+    if (i >= steps.length) { callback(); return; }
+    state.loadingStepIndex = i;
+    // re-render just loading steps
+    const wrap = document.getElementById("loading-steps-inner");
+    if (wrap) wrap.innerHTML = renderLoadingStepsHTML(steps);
+    i++;
+    setTimeout(next, interval);
+  }
+  setTimeout(next, 250);
+}
+
+/* ═══════════════════════════════════════════════════════
+   VALIDATION
+═══════════════════════════════════════════════════════ */
+
+function validateIntake() {
+  const errors = {};
+  const { contact, taskType, description, referenceUrl } = state.intake;
+  if (!contact || !contact.trim()) errors.contact = "Оставьте email или Telegram, чтобы мы отправили бриф.";
+  if (!taskType || taskType === "") errors.taskType = "Выберите тип задачи — так мы подберём правильную структуру брифа.";
+  if (!description || !description.trim()) errors.description = "Опишите задачу хотя бы одним предложением.";
+  if (referenceUrl && referenceUrl.trim() && !/^https?:\/\/.+/.test(referenceUrl.trim())) {
+    errors.referenceUrl = "Проверьте ссылку или оставьте поле пустым.";
+  }
+  state.errors = errors;
+  return Object.keys(errors).length === 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER HELPERS
+═══════════════════════════════════════════════════════ */
+
+function scoreDonutDash(score) {
+  const circumference = 2 * Math.PI * 36;
+  const fill = (score / 10) * circumference;
+  return `${fill.toFixed(1)} ${(circumference - fill).toFixed(1)}`;
+}
+
+function rateLevel(val) {
+  if (val <= 4) return "low";
+  if (val <= 6) return "mid";
+  return "high";
+}
+
+function rateTag(val) {
+  if (val <= 4) return `<span class="rate-card__tag" style="color:var(--rate-low)">(ТРЕБУЕТ ВНИМАНИЯ)</span>`;
+  if (val <= 6) return `<span class="rate-card__tag" style="color:var(--rate-mid)">(УТОЧНИТЕ)</span>`;
+  return "";
+}
+
+function renderRateCard(label, desc, val) {
+  const segments = Array(10).fill('<span class="rate-card__segment"></span>').join("");
+  return `
+    <div class="rate-card rate-card--${rateLevel(val)}" data-score="${val}">
+      <div class="rate-card__info">
+        <div class="rate-card__name">${label} ${rateTag(val)}</div>
+        ${desc ? `<p class="rate-card__desc">${esc(desc)}</p>` : ""}
+      </div>
+      <div class="rate-card__meter">
+        <span class="rate-card__score">${val}/10</span>
+        <div class="rate-card__segments">${segments}</div>
+      </div>
+    </div>`;
+}
+
+function renderScoreBlock(scoreObj, title, subtitle) {
+  const avg = scoreAvg(scoreObj);
+  const dash = scoreDonutDash(avg);
+  return `
+    <div class="score-block slide-up">
+      <div class="score-card">
+        <div class="score-card__info">
+          <div class="score-card__title-row">
+            <span class="score-card__title">${esc(title)}</span>
+            <div class="ai-badge"><span>AI</span></div>
+          </div>
+          <p class="score-card__desc">${esc(subtitle || "Чем выше оценка по каждому критерию — тем меньше времени будет затрачено на уточнения и правки.")}</p>
+        </div>
+        <div class="score-donut" aria-label="Оценка ${avg} из 10">
+          <svg viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <circle class="score-donut__track" cx="44" cy="44" r="36" />
+            <circle class="score-donut__fill" cx="44" cy="44" r="36" stroke-dasharray="${dash}" />
+          </svg>
+          <div class="score-donut__value">
+            <span class="score-donut__num">${avg}</span>
+            <span class="score-donut__denom">из 10</span>
+          </div>
+        </div>
+      </div>
+      <div class="rate-grid">
+        <div class="rate-grid-row">
+          ${renderRateCard("Ясность задачи", "Понятность задачи для специалиста.", scoreObj.clarity)}
+          ${renderRateCard("Полнота описания", "Все вводные для старта без правок.", scoreObj.completeness)}
+        </div>
+        <div class="rate-grid-row">
+          ${renderRateCard("Прозрачность рисков", "Заранее учесть, что может пойти не так.", scoreObj.riskTransparency)}
+          ${renderRateCard("Готовность к оценке", "Достаточно данных для оценки scope.", scoreObj.estimationReadiness)}
+        </div>
+      </div>
+    </div>`;
+}
+
+const BRIEF_STEPS = [
+  { num: 1, label: "Отправка запроса" },
+  { num: 2, label: "Уточнение брифа" },
+  { num: 3, label: "Подбор специалистов" },
+];
+
+function renderProgressSteps(activeStep) {
+  const segments = BRIEF_STEPS.map(({ num }) => {
+    let cls = "progress-segment";
+    if (num < activeStep) cls += " progress-segment--done";
+    else if (num === activeStep) cls += " progress-segment--active";
+    else cls += " progress-segment--inactive";
+    return `<div class="${cls}"></div>`;
+  }).join("");
+  const labels = BRIEF_STEPS.map(({ num, label }) => {
+    let badgeCls = "step-badge";
+    if (num < activeStep) badgeCls += " step-badge--done";
+    else if (num === activeStep) badgeCls += " step-badge--active";
+    return `
+      <div class="progress-step-label">
+        <div class="${badgeCls}">${num}</div>
+        <span>${esc(label)}</span>
+      </div>`;
+  }).join("");
+  return `
+    <div class="progress-steps">
+      <div class="progress-track">${segments}</div>
+      <div class="progress-labels">${labels}</div>
+    </div>`;
+}
+
+function renderBriefHeader({ activeStep, title, subtitle, alerts = "" }) {
+  return `
+    <div class="brief-header">
+      ${renderProgressSteps(activeStep)}
+      <div class="brief-hero">
+        <div class="brief-hero__title">${title}</div>
+        <div class="brief-hero__subtitle">${subtitle}</div>
+      </div>
+      ${alerts ? `<div class="brief-header-alerts">${alerts}</div>` : ""}
+    </div>`;
+}
+
+function renderSectionBanner(iconId, title, body) {
+  return `
+    <div class="section-banner slide-up">
+      <div class="section-banner__icon">
+        <svg class="icon icon--banner" aria-hidden="true"><use href="#${iconId}"/></svg>
+      </div>
+      <div class="section-banner__content">
+        <div class="section-banner__title">${esc(title)}</div>
+        <div class="section-banner__body">${esc(body)}</div>
+      </div>
+    </div>`;
+}
+
+function renderLoadingStepsHTML(steps) {
+  return steps.map((s, i) => {
+    let cls = "loading-step";
+    let icon = `<span style="font-size:13px">${s.icon}</span>`;
+    if (i < state.loadingStepIndex) { cls += " done"; icon = "✓"; }
+    else if (i === state.loadingStepIndex) { cls += " active"; icon = `<span class="spinner"></span>`; }
+    return `<div class="${cls}">
+      <div class="loading-step-icon">${icon}</div>
+      <div class="loading-step-text">${esc(s.text)}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderStepRail() {
+  const s = state.screen;
+  const step1Done = ["draft_brief","refining","updating","final_brief","matching_started"].includes(s);
+  const step1Active = s === "landing";
+  const step2Done = ["final_brief","matching_started"].includes(s);
+  const step2Active = ["draft_brief","refining","updating"].includes(s);
+  const step3Active = s === "matching_started";
+
+  function item(num, label, active, done) {
+    const cls = `step-item${active ? " active" : ""}${done ? " done" : ""}`;
+    return `<div class="${cls}">
+      <div class="step-num">${done ? "✓" : num}</div>
+      <span class="step-label">${label}</span>
+    </div>`;
+  }
+
+  return `
+    <div class="step-rail">
+      ${item(1, "Заявка", step1Active, step1Done)}
+      <span class="step-sep">›</span>
+      ${item(2, "Бриф", step2Active, step2Done)}
+      <span class="step-sep">›</span>
+      ${item(3, "Подбор", step3Active, false)}
+    </div>`;
+}
+
+function renderNav(showSteps) {
+  return `
+    <nav class="app-nav${state.scrolled ? " scrolled" : ""}" id="app-nav">
+      <div class="logo">Brief <em>Hiring</em></div>
+      ${showSteps ? renderStepRail() : '<div></div>'}
+      <div class="nav-actions">
+        <span class="demo-badge" onclick="toggleDemoPanel()">Demo</span>
+      </div>
+    </nav>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: LANDING
+═══════════════════════════════════════════════════════ */
+
+function renderLanding() {
+  const s = getScenario();
+  const { intake, errors } = state;
+
+  const fieldError = (key) => errors[key]
+    ? `<div class="error"><span>⚠</span> ${esc(errors[key])}</div>` : '';
+  const errClass = (key) => errors[key] ? " has-error" : "";
+
+  return `
+    ${renderNav(false)}
+    <div class="screen landing-screen">
+      <div class="landing-inner">
+        <div class="landing-left">
+          <h1 class="landing-h1">Превратите хаос в задаче<br>в бриф, на который откликнутся<br><em>сильные эксперты</em></h1>
+          <p class="landing-sub">Опишите задачу своими словами. Мы соберём структурированный бриф, покажем риски и подготовим вопросы, чтобы специалисты дали точный отклик.</p>
+
+          <div class="how-it-works">
+            <h3>Как это работает</h3>
+            <div class="how-steps">
+              <div class="how-step">
+                <div class="how-step-num">1</div>
+                <div class="how-step-text"><strong>Опишите задачу за 2 минуты.</strong> Не нужно ТЗ — достаточно контекста, цели и примерного бюджета.</div>
+              </div>
+              <div class="how-step">
+                <div class="how-step-num">2</div>
+                <div class="how-step-text"><strong>Получите структурированный бриф</strong> со скорингом готовности и 5 уточняющими вопросами.</div>
+              </div>
+              <div class="how-step">
+                <div class="how-step-num">3</div>
+                <div class="how-step-text"><strong>Дайджест кандидатов — до 24 часов.</strong> Только те, кто дал конкретный отклик, а не шаблон.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="social-proof">
+            <div class="proof-item">
+              <div class="proof-num">5</div>
+              <div class="proof-label">пилотных брифов</div>
+            </div>
+            <div class="proof-item">
+              <div class="proof-num">&lt;24ч</div>
+              <div class="proof-label">на подбор</div>
+            </div>
+            <div class="proof-item">
+              <div class="proof-num">0</div>
+              <div class="proof-label">чата и шума</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="form-card">
+            <div class="form-card-header">
+              <div class="form-card-header-left">
+                <div class="form-card-title">Заявка на бриф</div>
+                <div class="form-card-subtitle">Шаг 1 из 3 · Заявка</div>
+              </div>
+              <span class="badge badge-primary">✦ AI-бриф</span>
+            </div>
+            <div class="form-body">
+              <div class="field">
+                <label for="f-contact">Email или Telegram <span class="required">*</span></label>
+                <input type="text" id="f-contact" placeholder="founder@example.kz или @username"
+                  class="${errClass('contact')}"
+                  value="${esc(intake.contact)}"
+                  oninput="state.intake.contact=this.value;clearError('contact')">
+                ${fieldError('contact')}
+              </div>
+
+              <div class="field">
+                <label for="f-type">Тип задачи <span class="required">*</span></label>
+                <select id="f-type" class="${errClass('taskType')}"
+                  onchange="state.intake.taskType=this.value;clearError('taskType')">
+                  <option value="">Выберите тип...</option>
+                  <option value="Маркетинг / лидогенерация" ${intake.taskType==='Маркетинг / лидогенерация'?'selected':''}>Маркетинг / лидогенерация</option>
+                  <option value="Разработка / MVP" ${intake.taskType==='Разработка / MVP'?'selected':''}>Разработка / MVP</option>
+                  <option value="Разработка / интеграция" ${intake.taskType==='Разработка / интеграция'?'selected':''}>Разработка / интеграция</option>
+                  <option value="Аналитика / данные" ${intake.taskType==='Аналитика / данные'?'selected':''}>Аналитика / данные</option>
+                  <option value="Дизайн / UX" ${intake.taskType==='Дизайн / UX'?'selected':''}>Дизайн / UX</option>
+                  <option value="Product / Strategy" ${intake.taskType==='Product / Strategy'?'selected':''}>Product / Strategy</option>
+                </select>
+                ${fieldError('taskType')}
+              </div>
+
+              <div class="field">
+                <label for="f-desc">Описание задачи <span class="required">*</span></label>
+                <textarea id="f-desc" rows="5"
+                  placeholder="Что нужно сделать и зачем? Что уже есть? Когда нужно? Есть ли бюджет или пример «как у…»?"
+                  class="${errClass('description')}"
+                  oninput="state.intake.description=this.value;clearError('description')">${esc(intake.description)}</textarea>
+                ${fieldError('description')}
+                <div class="hint">Чем конкретнее описание, тем точнее будет скоринг и вопросы.</div>
+              </div>
+
+              <div class="field">
+                <label for="f-url">Ссылка на материалы</label>
+                <input type="url" id="f-url" placeholder="https://..."
+                  class="${errClass('referenceUrl')}"
+                  value="${esc(intake.referenceUrl)}"
+                  oninput="state.intake.referenceUrl=this.value;clearError('referenceUrl')">
+                ${fieldError('referenceUrl')}
+              </div>
+
+              <div class="field">
+                <label class="checkbox-field${intake.readyForRefine ? " checked" : ""}">
+                  <input type="checkbox" id="f-readyForRefine" ${intake.readyForRefine ? "checked" : ""} onchange="setRefine(this.checked)">
+                  <div class="checkbox-box"></div>
+                  <div>
+                    <div class="checkbox-text">Готов ответить на 5 уточнений в течение дня</div>
+                    <div class="checkbox-hint">Без отметки сразу перейдём к подбору — бриф будет менее точным</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="button" class="btn btn-primary btn-lg form-submit" onclick="submitIntake()">
+                Собрать бриф →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: GENERATION
+═══════════════════════════════════════════════════════ */
+
+function renderGeneration() {
+  return `
+    ${renderNav(true)}
+    <div class="screen loading-screen">
+      <div class="loading-card">
+        <div class="loading-anim">
+          <div class="loading-anim-ring"></div>
+          <div class="loading-anim-dot"></div>
+        </div>
+        <div class="loading-title">Генерируем бриф</div>
+        <div class="loading-subtitle">Анализируем описание, выбираем структуру задачи и формируем вопросы для уточнения.</div>
+        <div class="loading-steps-wrap">
+          <div id="loading-steps-inner" class="loading-steps">
+            ${renderLoadingStepsHTML(GENERATION_STEPS)}
+          </div>
+        </div>
+        <div class="loading-skip">
+          Занимает около 5 секунд · <button onclick="skipLoading()">Показать бриф сразу</button>
+        </div>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: DRAFT BRIEF
+═══════════════════════════════════════════════════════ */
+
+function renderDraftBrief() {
+  const sc = getScenario();
+  const score = sc.draftScore;
+  const verified = countThesisVerified();
+  const totalTheses = THESES.length;
+  const isSkip = !state.intake.readyForRefine;
+
+  const headerAlerts = `
+    ${sc.alertType === "short" ? `
+    <div class="alert alert-warning">
+      <span class="alert-icon">⚠️</span>
+      <div>Описания достаточно для первого черновика, но не для точной оценки. Ответьте на вопросы ниже — это повысит качество откликов специалистов.</div>
+    </div>` : ""}
+    ${isSkip ? `
+    <div class="alert alert-info">
+      <span class="alert-icon">💡</span>
+      <div>Можно начать подбор сейчас, но ответы на 5 вопросов повысят точность откликов и помогут сравнить специалистов между собой.</div>
+    </div>` : ""}`;
+
+  return `
+    ${renderNav(true)}
+    <div class="screen brief-screen">
+      <div class="brief-workspace">
+        <div class="brief-main">
+          ${renderBriefHeader({
+            activeStep: 2,
+            title: "Вы почти у цели!",
+            subtitle: "Осталось уточнить вопросы,<br>чтобы сократить бюджет.",
+            alerts: headerAlerts,
+          })}
+          ${renderScoreBlock(score, sc.draftScoreTitle,
+            "Хороший старт. Основной контекст понятен, но для точного отклика не хватает KPI, границ scope, бюджета, приёмки и доступа к каналам.")}
+
+          <!-- params -->
+          <div class="brief-panel slide-up">
+            <div class="brief-panel-header">
+              <div class="brief-panel-title">Черновик брифа</div>
+              <span class="badge badge-warning">черновик</span>
+            </div>
+            <div class="brief-section">
+              <div class="brief-section-title">Параметры задачи</div>
+              <div class="params-grid">
+                <div class="param-item">
+                  <div class="param-label">Тип</div>
+                  <div class="param-value">${esc(state.intake.taskType || "Маркетинг / лидогенерация")}</div>
+                </div>
+                <div class="param-item">
+                  <div class="param-label">Срок</div>
+                  <div class="param-value">До конца года</div>
+                </div>
+                <div class="param-item">
+                  <div class="param-label">Бюджет</div>
+                  <div class="param-value">Burn ≈2 млн/мес, проект — уточнить</div>
+                </div>
+                <div class="param-item">
+                  <div class="param-label">Уровень</div>
+                  <div class="param-value">Senior integration lead</div>
+                </div>
+              </div>
+            </div>
+            <div class="brief-section">
+              <div class="brief-section-title">Контекст и цель</div>
+              <p class="context-text">Клиент хочет заменить зависимость от внешнего агентства собственным контуром лидогенерации. Задача — агрегировать лиды из Яндекса, Google, kolesa.kz и похожих площадок. Документы для business API ещё оформляются, что создаёт риски по срокам интеграций.</p>
+            </div>
+          </div>
+
+          <!-- theses -->
+          ${renderSectionBanner("icon-clipboard-document-check", "Мы все правильно поняли?", "Каждый из тезисов ниже необходимо подтвердить, скорректировать или обсудить со специалистом.")}
+          <div class="brief-panel slide-up" style="animation-delay:0.05s">
+            <div class="brief-panel-header">
+              <div class="brief-panel-title">Тезисы для проверки</div>
+              <div class="thesis-progress">
+                <span>Проверено <strong>${verified}/${totalTheses}</strong></span>
+              </div>
+            </div>
+            <div class="brief-section">
+              <div class="thesis-list">
+                ${THESES.map((t, i) => renderThesisItem(t, i + 1)).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- questions -->
+          <div class="brief-panel slide-up" style="animation-delay:0.1s">
+            <div class="brief-panel-header">
+              <div class="brief-panel-title">5 уточняющих вопросов</div>
+              <span class="badge badge-primary">${countAnswered()} / 5 ответов</span>
+            </div>
+            <div class="brief-section">
+              ${renderSectionBanner("icon-chat-bubble-left-ellipsis", "Не обязательно знать всё", "Если не знаете — так и напишите. Мы передадим это как зону для экспертной оценки исполнителя.")}
+              <div class="question-list" style="margin-top:20px">
+                ${QUESTIONS.map((q, i) => renderQuestion(q, i + 1)).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- skip warning for skip_refine scenario -->
+          ${isSkip ? `
+          <div class="brief-panel slide-up">
+            <div class="brief-section">
+              <div class="alert alert-warning">
+                <span class="alert-icon">⚠️</span>
+                <div><strong>Можно начать подбор сейчас</strong>, но ответы на 5 вопросов повысят точность откликов и помогут сравнить специалистов между собой.</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button class="btn btn-primary" onclick="scrollToQuestions()">Ответить и улучшить бриф</button>
+                <button class="btn btn-secondary btn-sm" onclick="skipToMatching()">Начать подбор как есть</button>
+              </div>
+            </div>
+          </div>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <!-- sticky bar -->
+    <div class="sticky-action-bar visible" id="sticky-bar">
+      <div class="action-bar-hint">
+        Готово? Ответы на вопросы повысят точность откликов.
+      </div>
+      <div class="action-bar-buttons">
+        <button class="btn btn-secondary btn-sm" onclick="skipToMatching()">Подобрать как есть</button>
+        <button class="btn btn-primary" onclick="submitRefinement()">
+          Сформировать финальный бриф →
+        </button>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+function renderThesisItem(t, num) {
+  const action = state.thesisReviews[t.id] || "pending";
+  const text = state.thesisTexts[t.id] || "";
+  const verifyClass = action === "verify" ? " thesis-action--active-verify" : "";
+  const refineClass = action === "refine" ? " thesis-action--active-refine" : "";
+  const delegateClass = action === "delegate" ? " thesis-action--active-delegate" : "";
+  return `
+    <div class="thesis-item" id="thesis-${t.id}">
+      <div class="thesis-item__body">
+        <div class="thesis-item__row">
+          <div class="num-badge">${num}</div>
+          <p class="thesis-item__text">${esc(t.text)}</p>
+        </div>
+        ${action === "refine" ? `
+        <div class="thesis-item__refine">
+          <textarea rows="2" placeholder="Что нужно поправить?"
+            oninput="state.thesisTexts['${t.id}']=this.value"
+            onfocus="this.rows=3">${esc(text)}</textarea>
+        </div>` : ""}
+      </div>
+      <div class="thesis-item__actions">
+        <button type="button" class="thesis-action${verifyClass}" onclick="setThesis('${t.id}','verify')" title="Верно"><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-check"/></svg>Верно</button>
+        <button type="button" class="thesis-action${refineClass}" onclick="setThesis('${t.id}','refine')" title="Уточнить"><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-pencil-square"/></svg>Уточнить</button>
+        <button type="button" class="thesis-action${delegateClass}" onclick="setThesis('${t.id}','delegate')" title="Оставить специалисту"><svg class="icon icon--sm" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>Специалисту</button>
+      </div>
+    </div>`;
+}
+
+function renderQuestion(q, num) {
+  const answer = state.clientAnswers[q.id] || "";
+  const isAnswered = answer.trim().length > 0;
+  const isDel = isDelegated(answer);
+  const statusClass = isDel
+    ? "question-card__status question-card__status--warn"
+    : isAnswered
+      ? "question-card__status"
+      : "question-card__status question-card__status--empty";
+  const statusText = isDel ? "Специалисту" : isAnswered ? "Заполнено" : "Не заполнено";
+  const fieldClass = "question-card__field"
+    + (isDel ? " question-card__field--warn" : isAnswered ? " question-card__field--filled" : "");
+  return `
+    <div class="question-card" id="q-${q.id}">
+      <div class="question-card__header">
+        <div class="question-card__question">
+          <div class="num-badge">${num}</div>
+          <p class="question-card__text">${esc(q.text)}</p>
+        </div>
+        <div class="${statusClass}"><span>${statusText}</span></div>
+      </div>
+      <textarea class="${fieldClass}"
+        rows="3" placeholder="Напишите ответ здесь..."
+        oninput="updateAnswer(${q.id}, this)">${esc(answer)}</textarea>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: UPDATING
+═══════════════════════════════════════════════════════ */
+
+function renderUpdating() {
+  return `
+    ${renderNav(true)}
+    <div class="screen loading-screen">
+      <div class="loading-card">
+        <div class="loading-anim">
+          <div class="loading-anim-ring"></div>
+          <div class="loading-anim-dot"></div>
+        </div>
+        <div class="loading-title">Обновляем бриф</div>
+        <div class="loading-subtitle">Встраиваем ответы в структуру брифа, обновляем скоринг и выносим открытые вопросы в блок для экспертного отклика.</div>
+        <div class="loading-steps-wrap">
+          <div id="loading-steps-inner" class="loading-steps">
+            ${renderLoadingStepsHTML(UPDATE_STEPS)}
+          </div>
+        </div>
+        <div class="loading-skip">
+          <button onclick="skipLoading()">Показать финальный бриф</button>
+        </div>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: FINAL BRIEF
+═══════════════════════════════════════════════════════ */
+
+function renderFinalBrief() {
+  const sc = getScenario();
+  const score = sc.finalScore;
+  const answeredCount = countAnswered();
+  const expertQs = buildExpertQuestions();
+
+  const headerAlerts = `
+    <div class="alert alert-success">
+      <span class="alert-icon">✅</span>
+      <div><strong>Ответы встроены.</strong> ${answeredCount} из 5 вопросов учтены. ${expertQs.length > 0 ? `${expertQs.length} пункта вынесено в экспертный блок.` : ""}</div>
+    </div>`;
+
+  return `
+    ${renderNav(true)}
+    <div class="screen brief-screen">
+      <div class="brief-workspace">
+        <div class="brief-main">
+          ${renderBriefHeader({
+            activeStep: 3,
+            title: "Бриф готов к подбору!",
+            subtitle: "Специалисты получат полный контекст —<br>запустите подбор, когда будете готовы.",
+            alerts: headerAlerts,
+          })}
+          ${renderScoreBlock(score, sc.finalScoreTitle, "Бриф обновлён с учётом ваших ответов и готов для подбора специалистов.")}
+          <div class="brief-panel">
+            <div class="brief-panel-header">
+              <div class="brief-panel-title">Финальный бриф</div>
+              <span class="badge badge-success">✓ готов к подбору</span>
+            </div>
+            ${FINAL_BRIEF_SECTIONS.map((s, i) => `
+              <div class="final-brief-section" style="animation-delay:${i * 0.05}s">
+                <div class="final-section-header">
+                  <div class="final-section-num">${i+1}</div>
+                  <div class="final-section-title">${esc(s.title)}</div>
+                </div>
+                <div class="final-section-text">${esc(s.text)}</div>
+              </div>`).join("")}
+
+            ${expertQs.length > 0 ? `
+            <div class="final-brief-section" style="animation-delay:${FINAL_BRIEF_SECTIONS.length * 0.05}s">
+              <div class="final-section-header">
+                <div class="final-section-num" style="background:var(--warning);color:#5a4200">!</div>
+                <div class="final-section-title">Вопросы, требующие экспертизы исполнителя</div>
+              </div>
+              <div class="expert-question-list">
+                ${expertQs.map(q => `<div class="expert-question-item"><span class="expert-q-icon">❓</span>${esc(q)}</div>`).join("")}
+              </div>
+            </div>` : ""}
+
+            <div class="final-brief-section" style="animation-delay:${(FINAL_BRIEF_SECTIONS.length+1) * 0.05}s">
+              <div class="final-section-header">
+                <div class="final-section-num" style="background:var(--primary-foreground)">★</div>
+                <div class="final-section-title">Рекомендуемый уровень специалиста</div>
+              </div>
+              <div class="final-section-text">Senior product/integration lead + performance marketing architect. Нужен опыт в интеграции рекламных API, CRM-пайплайнах и построении внутренних контуров лидогенерации.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-action-bar visible">
+      <div class="action-bar-hint">
+        <strong>Бриф готов.</strong> Запустить подбор специалистов?
+      </div>
+      <div class="action-bar-buttons">
+        <button class="btn btn-secondary btn-sm" onclick="setScreen('draft_brief')">← Вернуться</button>
+        <button class="btn btn-primary btn-lg" onclick="startMatching()">
+          Подобрать специалистов →
+        </button>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+function buildExpertQuestions() {
+  const questions = [...EXPERT_QUESTIONS];
+  // add unanswered / delegated questions
+  QUESTIONS.forEach(q => {
+    const a = state.clientAnswers[q.id] || "";
+    if (!a.trim() || isDelegated(a)) {
+      questions.push(q.text);
+    }
+  });
+  // add delegated theses
+  THESES.forEach(t => {
+    if (state.thesisReviews[t.id] === "delegate") {
+      questions.push(t.text);
+    }
+  });
+  return [...new Set(questions)].slice(0, 6);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN: MATCHING
+═══════════════════════════════════════════════════════ */
+
+function renderMatchingStarted() {
+  return `
+    ${renderNav(true)}
+    <div class="screen matching-screen">
+      <div class="matching-card">
+        <div class="matching-icon">🚀</div>
+        <div class="matching-title">Бриф готов</div>
+        <div class="matching-sub">Мы начали подбор специалистов под вашу задачу.</div>
+
+        <div class="matching-details">
+          <div class="matching-detail">
+            <span class="matching-detail-icon">📋</span>
+            <div>Мы используем бриф, чтобы отобрать специалистов, которые смогут дать не шаблонный отклик, а конкретные ответы по задаче.</div>
+          </div>
+          <div class="matching-detail">
+            <span class="matching-detail-icon">🔇</span>
+            <div>Чат со специалистами пока не открывается — команда сама собирает и ранжирует отклики по качеству ответов, а не по скорости.</div>
+          </div>
+          <div class="matching-detail">
+            <span class="matching-detail-icon">📬</span>
+            <div>Вы получите короткий дайджест с релевантными кандидатами и их комментариями по задаче. После — выбор кандидата и intro.</div>
+          </div>
+        </div>
+
+        <div class="matching-eta">
+          <span>⏱</span> Дайджест придёт в течение 24 часов
+        </div>
+
+        <div class="matching-back">
+          <button class="btn btn-ghost" onclick="setScreen('final_brief')">← Посмотреть финальный бриф</button>
+        </div>
+      </div>
+    </div>
+    ${renderDemoPanel()}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DEMO PANEL
+═══════════════════════════════════════════════════════ */
+
+function renderDemoPanel() {
+  return `
+    <div class="demo-panel${state.panelOpen ? " open" : ""}" id="demo-panel">
+      <div class="demo-panel-title">Сценарии</div>
+      <div class="demo-btn-list">
+        ${Object.entries(SCENARIOS).map(([key, sc]) => `
+          <button class="demo-scenario-btn${state.scenario === key ? " active" : ""}"
+            onclick="switchScenario('${key}')">${sc.label}</button>`).join("")}
+      </div>
+      <div class="demo-divider"></div>
+      <div class="demo-panel-title">Экраны</div>
+      <div class="demo-btn-list">
+        ${["landing","generating","draft_brief","updating","final_brief","matching_started"].map(s => `
+          <button class="demo-scenario-btn${state.screen === s ? " active" : ""}"
+            onclick="jumpTo('${s}')">${s}</button>`).join("")}
+      </div>
+      <div class="demo-divider"></div>
+      <div class="demo-shortcut">Нажмите [D] для переключения</div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   EVENT HANDLERS
+═══════════════════════════════════════════════════════ */
+
+function setRefine(checked) {
+  state.intake.readyForRefine = checked;
+  const el = document.querySelector('.checkbox-field');
+  if (el) el.classList.toggle('checked', checked);
+}
+
+function clearError(key) {
+  if (state.errors[key]) {
+    delete state.errors[key];
+    const field = document.getElementById(`f-${key}`);
+    if (field) field.classList.remove('has-error');
+    const errEl = field && field.parentElement.querySelector('.error');
+    if (errEl) errEl.remove();
+  }
+}
+
+function submitIntake() {
+  if (!validateIntake()) {
+    render();
+    // shake first error field
+    const firstErr = Object.keys(state.errors)[0];
+    const el = document.getElementById(`f-${firstErr}`);
+    if (el) {
+      el.classList.add('has-error');
+      el.focus();
+    }
+    return;
+  }
+  setScreen("generating");
+  playLoadingSteps(GENERATION_STEPS, () => {
+    setScreen("draft_brief");
+  }, 4000);
+}
+
+function skipLoading() {
+  if (state.screen === "generating") setScreen("draft_brief");
+  if (state.screen === "updating") setScreen("final_brief");
+}
+
+function setThesis(id, action) {
+  const prev = state.thesisReviews[id];
+  state.thesisReviews[id] = prev === action ? "pending" : action;
+  // re-render just that thesis
+  const el = document.getElementById(`thesis-${id}`);
+  if (el) {
+    const thesis = THESES.find(t => t.id === id);
+    const num = THESES.indexOf(thesis) + 1;
+    const newEl = document.createElement("div");
+    newEl.innerHTML = renderThesisItem(thesis, num);
+    el.replaceWith(newEl.firstElementChild);
+  }
+  // update progress
+  const verified = countThesisVerified();
+  const progressEl = document.querySelector(".thesis-progress strong");
+  if (progressEl) progressEl.textContent = `${verified}/${THESES.length}`;
+}
+
+function updateAnswer(id, el) {
+  state.clientAnswers[id] = el.value;
+  const card = document.getElementById(`q-${id}`);
+  if (!card) return;
+  const isDel = isDelegated(el.value);
+  const isAns = el.value.trim().length > 0;
+  const statusEl = card.querySelector(".question-card__status");
+  const statusSpan = statusEl?.querySelector("span");
+
+  el.className = "question-card__field"
+    + (isDel ? " question-card__field--warn" : isAns ? " question-card__field--filled" : "");
+
+  if (statusEl && statusSpan) {
+    statusEl.className = isDel
+      ? "question-card__status question-card__status--warn"
+      : isAns
+        ? "question-card__status"
+        : "question-card__status question-card__status--empty";
+    statusSpan.textContent = isDel ? "Специалисту" : isAns ? "Заполнено" : "Не заполнено";
+  }
+
+  const countEl = document.querySelector(".brief-panel-header .badge-primary");
+  if (countEl) countEl.textContent = `${countAnswered()} / 5 ответов`;
+}
+
+function submitRefinement() {
+  setScreen("updating");
+  playLoadingSteps(UPDATE_STEPS, () => {
+    setScreen("final_brief");
+  }, 3200);
+}
+
+function startMatching() {
+  setScreen("matching_started");
+}
+
+function skipToMatching() {
+  setScreen("matching_started");
+}
+
+function scrollToQuestions() {
+  const qEl = document.querySelector(".question-list");
+  if (qEl) qEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function toggleDemoPanel() {
+  state.panelOpen = !state.panelOpen;
+  const panel = document.getElementById("demo-panel");
+  if (panel) panel.classList.toggle("open", state.panelOpen);
+}
+
+function switchScenario(key) {
+  state.scenario = key;
+  state.intake = { ...SCENARIOS[key].intake };
+  state.thesisReviews = { ...DEFAULT_THESIS_STATE };
+  state.clientAnswers = {};
+  state.thesisTexts = {};
+  setScreen("landing");
+}
+
+function jumpTo(screen) {
+  state.loadingStepIndex = -1;
+  setScreen(screen);
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN RENDER
+═══════════════════════════════════════════════════════ */
+
+function render() {
+  const app = document.getElementById("app");
+  switch (state.screen) {
+    case "landing":           app.innerHTML = renderLanding(); break;
+    case "generating":        app.innerHTML = renderGeneration(); break;
+    case "draft_brief":       app.innerHTML = renderDraftBrief(); break;
+    case "updating":          app.innerHTML = renderUpdating(); break;
+    case "final_brief":       app.innerHTML = renderFinalBrief(); break;
+    case "matching_started":  app.innerHTML = renderMatchingStarted(); break;
+    default:                  app.innerHTML = renderLanding();
+  }
+
+  // scroll handler for nav shadow
+  window.onscroll = () => {
+    const nav = document.getElementById("app-nav");
+    if (nav) nav.classList.toggle("scrolled", window.scrollY > 10);
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+═══════════════════════════════════════════════════════ */
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "d" || e.key === "D") {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    toggleDemoPanel();
+  }
+  if (e.key === "Escape") {
+    state.panelOpen = false;
+    const panel = document.getElementById("demo-panel");
+    if (panel) panel.classList.remove("open");
+  }
+});
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+
+render();
+</script>
+</body>
+</html>
